@@ -15,6 +15,7 @@ struct StatusCommand: ParsableCommand {
     var configPath: String?
     
     func run() throws {
+        setbuf(stdout, nil)
         let defaultConfigPath = FileManager.default.homeDirectoryForCurrentUser
             .appendingPathComponent(".config/native-audio-bridge/config.yaml").path
         let resolvedPath = configPath ?? defaultConfigPath

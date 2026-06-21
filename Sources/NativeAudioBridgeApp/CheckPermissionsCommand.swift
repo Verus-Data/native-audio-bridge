@@ -12,6 +12,7 @@ struct CheckPermissionsCommand: AsyncParsableCommand {
     )
     
     func run() async throws {
+        setbuf(stdout, nil)
         print("Checking microphone permission...")
         let microphoneGranted = await requestMicrophonePermission()
         if microphoneGranted {

@@ -26,6 +26,7 @@ struct RunCommand: AsyncParsableCommand {
     var simulateTranscripts: Bool = false
 
     func run() async throws {
+        setbuf(stdout, nil)
         let log = AppLogger.shared
 
         #if os(macOS)
