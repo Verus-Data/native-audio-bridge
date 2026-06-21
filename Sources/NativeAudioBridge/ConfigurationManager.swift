@@ -62,6 +62,7 @@ public struct Configuration {
     public let fileOutput: FileOutputConfig
     public let logLevel: LogLevel
     public let inputDevice: String?
+    public let audioFeedbackEnabled: Bool
 }
 
 // MARK: - Configuration Error
@@ -95,6 +96,7 @@ public final class ConfigurationManager {
     private static let envFilePath = "\(envPrefix)FILE_PATH"
     private static let envLogLevel = "\(envPrefix)LOG_LEVEL"
     private static let envInputDevice = "\(envPrefix)INPUT_DEVICE"
+    private static let envAudioFeedback = "\(envPrefix)AUDIO_FEEDBACK"
 
     public static let defaultHotWord = "hey claW"
     public static let defaultCaseSensitive = false
@@ -103,6 +105,7 @@ public final class ConfigurationManager {
     public static let defaultOutputMode = OutputMode.webhook
     public static let defaultWebhookURL = "https://gateway.openclaw.io/hooks/agent"
     public static let defaultLogLevel = LogLevel.info
+    public static let defaultAudioFeedbackEnabled = true
 
     private let env: [String: String]
 
@@ -122,7 +125,8 @@ public final class ConfigurationManager {
             webhookConfig: WebhookConfig(),
             fileOutput: FileOutputConfig(),
             logLevel: Self.defaultLogLevel,
-            inputDevice: nil
+            inputDevice: nil,
+            audioFeedbackEnabled: Self.defaultAudioFeedbackEnabled
         )
 
         if let path {
@@ -170,7 +174,8 @@ public final class ConfigurationManager {
             webhookConfig: webhookConfig,
             fileOutput: fileOutput,
             logLevel: parsed["log_level"].flatMap { LogLevel(from: $0) },
-            inputDevice: parsed["input_device"]
+            inputDevice: parsed["input_device"],
+            audioFeedbackEnabled: parsed["audio_feedback"].flatMap { $0 == "true" || $0 == "yes" }
         )
     }
 
@@ -190,7 +195,8 @@ public final class ConfigurationManager {
             webhookConfig: nil,
             fileOutput: fileOutput,
             logLevel: env[Self.envLogLevel].flatMap { LogLevel(from: $0) },
-            inputDevice: env[Self.envInputDevice]
+            inputDevice: env[Self.envInputDevice],
+            audioFeedbackEnabled: env[Self.envAudioFeedback].flatMap { $0 == "true" || $0 == "yes" }
         )
     }
 
@@ -206,7 +212,8 @@ public final class ConfigurationManager {
             webhookConfig: override.webhookConfig ?? base.webhookConfig,
             fileOutput: override.fileOutput ?? base.fileOutput,
             logLevel: override.logLevel ?? base.logLevel,
-            inputDevice: override.inputDevice ?? base.inputDevice
+            inputDevice: override.inputDevice ?? base.inputDevice,
+            audioFeedbackEnabled: override.audioFeedbackEnabled ?? base.audioFeedbackEnabled
         )
     }
 
@@ -260,6 +267,7 @@ private struct PartialConfiguration {
     let fileOutput: FileOutputConfig?
     let logLevel: LogLevel?
     let inputDevice: String?
+    let audioFeedbackEnabled: Bool?
 }
 
 // MARK: - YAML Parser (minimal flat-key parser)

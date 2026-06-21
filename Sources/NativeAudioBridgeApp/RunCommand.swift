@@ -75,6 +75,7 @@ struct RunCommand: AsyncParsableCommand {
         let commandBuffer = CommandBuffer(silenceTimeoutMs: config.silenceTimeoutMs, silenceThreshold: config.silenceThreshold)
         let commandProcessor = CommandProcessor()
         let keepAlive = DispatchGroup()
+        let audioFeedback = AudioFeedbackPlayer(enabled: config.audioFeedbackEnabled)
 
         let outputManager: OutputManager
         do {
@@ -90,6 +91,7 @@ struct RunCommand: AsyncParsableCommand {
 
         hotWordDetector.onHotWordDetected = {
             log.info("Hot word detected. Transitioning to listening...")
+            audioFeedback.playHotWordBeep()
             stateManager.transition(to: .listening)
             commandBuffer.startCapture()
         }
@@ -109,6 +111,7 @@ struct RunCommand: AsyncParsableCommand {
             }
 
             stateManager.transition(to: .dispatching)
+            audioFeedback.playDispatchTone()
 
             Task {
                 do {
@@ -142,6 +145,7 @@ struct RunCommand: AsyncParsableCommand {
                 }
 
                 stateManager.transition(to: .dispatching)
+                audioFeedback.playDispatchTone()
 
                 Task {
                     do {
