@@ -97,6 +97,7 @@ struct RunCommand: AsyncParsableCommand {
 
         hotWordDetector.onHotWordDetected = {
             log.info("Hot word detected. Transitioning to listening...")
+            AudioFeedback.playHotWordDetected()
             stateManager.transition(to: .listening)
             commandBuffer.startCapture()
         }
@@ -121,6 +122,7 @@ struct RunCommand: AsyncParsableCommand {
                 do {
                     try await outputManager.output(payload)
                     log.info("Command output successful")
+                    AudioFeedback.playCommandDispatched()
                 } catch {
                     log.error("Command output failed: \(error.localizedDescription)")
                 }
