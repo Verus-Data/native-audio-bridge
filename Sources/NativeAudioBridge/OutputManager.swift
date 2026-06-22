@@ -28,13 +28,20 @@ public final class OutputManager {
         // Setup JSONL file if needed
         if mode == .jsonlFile || mode == .both {
             let fileManager = FileManager.default
-            let docsURL = try fileManager.url(
-                for: .documentDirectory,
-                in: .userDomainMask,
-                appropriateFor: nil,
-                create: true
-            )
-            self.jsonlPath = docsURL.appendingPathComponent("native-audio-bridge-commands.jsonl")
+            let configuredPath = config.fileOutput.path
+            if !configuredPath.isEmpty && configuredPath != "-" {
+                self.jsonlPath = URL(fileURLWithPath: configuredPath)
+                let parentDir = self.jsonlPath!.deletingLastPathComponent()
+                try fileManager.createDirectory(at: parentDir, withIntermediateDirectories: true)
+            } else {
+                let docsURL = try fileManager.url(
+                    for: .documentDirectory,
+                    in: .userDomainMask,
+                    appropriateFor: nil,
+                    create: true
+                )
+                self.jsonlPath = docsURL.appendingPathComponent("native-audio-bridge-commands.jsonl")
+            }
         } else {
             self.jsonlPath = nil
         }
